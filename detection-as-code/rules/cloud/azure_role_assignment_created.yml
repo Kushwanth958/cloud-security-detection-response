@@ -1,0 +1,21 @@
+title: Azure Role Assignment Created
+id: 50db655f-75b0-4533-98ff-c37f8fb8e70f
+status: test
+description: Detects successful creation of an Azure RBAC role assignment.
+author: Kushwanth Avutapalli
+date: 2026-08-27
+logsource:
+  product: azure
+  service: activitylogs
+detection:
+  selection:
+    operationName: Microsoft.Authorization/roleAssignments/write
+    status: Succeeded
+  condition: selection
+falsepositives:
+  - Approved access provisioning through infrastructure as code or identity governance
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1098.003
+

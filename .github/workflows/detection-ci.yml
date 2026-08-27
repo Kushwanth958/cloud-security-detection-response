@@ -1,0 +1,39 @@
+name: Detection CI
+
+on:
+  pull_request:
+    paths:
+      - "detection-as-code/**"
+      - ".github/workflows/detection-ci.yml"
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-test-convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: detection-as-code/pyproject.toml
+      - name: Install dependencies
+        run: pip install -e "./detection-as-code[dev]"
+      - name: Validate Sigma metadata and structure
+        run: python detection-as-code/tools/validate_rules.py detection-as-code/rules
+      - name: Run unit tests
+        run: pytest detection-as-code/tests -q
+      - name: Convert Sigma rules to Splunk SPL
+        run: |
+          mkdir -p dist/splunk
+          sigma convert -t splunk -p splunk_windows detection-as-code/rules/cloud/*.yml -o dist/splunk/cloud_rules.spl
+      - name: Publish converted rules
+        uses: actions/upload-artifact@v4
+        with:
+          name: splunk-detections
+          path: dist/splunk/
+
